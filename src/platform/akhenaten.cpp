@@ -570,12 +570,12 @@ bool akhenaten_launcher_t::init_game() {
         res_atlas::set_render(true);
     }
 
-    if constexpr (platform.is_emscripten()) {
-        game_features::gameopt_language = "en";
-    } else if (!g_args.get_language().empty()) {
+    if (!g_args.get_language().empty()) {
         logs::info("Language set from command line: %s", g_args.get_language().c_str());
         game_features::gameopt_language = g_args.get_language();
         game.reload_language();
+    } else if constexpr (platform.is_emscripten()) {
+        game_features::gameopt_language = "en";
     }
     return true;
 }
