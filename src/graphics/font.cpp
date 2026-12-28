@@ -639,16 +639,6 @@ void fonts_t::regenerate() {
         return;
     }
 
-    if constexpr (platform.is_emscripten()) {
-        // On Emscripten do not load custom TTF fonts; use built-in Pharaoh_Fonts only
-        _ttf_layout = false;
-        if (_mode == e_font_mode::ttf) {
-            _mode = e_font_mode::sg3_bitmap;
-        }
-        resolve_letter_styles();
-        _dirty = false;
-        return;
-    }
 
     const game_language& lang = localization().current_language();
     std::string key = atlas_key(lang);
