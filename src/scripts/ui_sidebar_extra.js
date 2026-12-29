@@ -29,6 +29,7 @@ function sidebar_draw_hbar(winX, winY, x, y, w, h, value, maxVal, fillColor) {
     if (fillW > 0) {
         ui.fill_rect({ x: 1, y: 1 }, { x: fillW, y: h - 2 }, fillColor)
     }
+    ui.end_widget()
 }
 
 function sidebar_extra_objective_row(headerEl, currentEl, headerGroup, headerId, current, targetRaw) {
@@ -190,6 +191,7 @@ function sidebar_window_extra_ui_draw_foreground(window) {
     ui.fill_rect({ x: 0, y: 45 }, { x: 92, y: 1 }, 0xff160f08)
     ui.fill_rect({ x: 0, y: 0 }, { x: 1, y: 46 }, 0xffb89460)
     ui.fill_rect({ x: 91, y: 0 }, { x: 1, y: 46 }, 0xff160f08)
+    ui.end_widget()
 
     sidebar_extra_set_pos(window.report_bug, 74, dockY + 4)
     sidebar_extra_set_pos(window.ai_governor, 116, dockY + 4)
