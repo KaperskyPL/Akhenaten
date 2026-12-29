@@ -211,10 +211,36 @@ font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, in
         return { 0xffffffff, -1 };
     } else if (*str >= 0x80) {
         const uint32_t code = encoding_utf8_decode(str, num_bytes);
-        if (code < 256 && _sg3_glyphs[code]) {
+        int sg3_g = 0;
+        switch (code) {
+        case 0x0105: sg3_g = 81; break;  // ą
+        case 0x0119: sg3_g = 82; break;  // ę
+        case 0x0107: sg3_g = 83; break;  // ć
+        case 0x0142: sg3_g = 86; break;  // ł
+        case 0x017A: sg3_g = 87; break;  // ź
+        case 0x017C: sg3_g = 88; break;  // ż
+        case 0x015B: sg3_g = 89; break;  // ś
+        case 0x00F3: sg3_g = 94; break;  // ó
+        case 0x0144: sg3_g = 102; break; // ń
+        case 0x0104: sg3_g = 112; break; // Ą
+        case 0x0118: sg3_g = 113; break; // Ę
+        case 0x0106: sg3_g = 114; break; // Ć
+        case 0x015A: sg3_g = 115; break; // Ś
+        case 0x0143: sg3_g = 116; break; // Ń
+        case 0x0141: sg3_g = 117; break; // Ł
+        case 0x0179: sg3_g = 118; break; // Ź
+        case 0x017B: sg3_g = 119; break; // Ż
+        case 0x00D3: sg3_g = 120; break; // Ó
+        default:
+            if (code < 256) {
+                sg3_g = _sg3_glyphs[code];
+            }
+            break;
+        }
+        if (sg3_g > 0) {
             font_glyph r;
             r.code = code;
-            r.imagid = _sg3_glyphs[code] + def->image_offset - 1;
+            r.imagid = sg3_g + def->image_offset - 1;
             return r;
         }
     } else {
@@ -298,7 +324,8 @@ void fonts_t::update() {
 }
 
 void fonts_t::select_mode(const game_language& lang) {
-    _ttf_layout = !lang.is_bitmap_font || !images().is_loaded(PACK_FONT) || !custom_font.empty();
+    const bool use_polish_sg3 = (lang.lang == "po" && images().is_loaded(PACK_FONT) && custom_font.empty());
+    _ttf_layout = !use_polish_sg3 && (!lang.is_bitmap_font || !images().is_loaded(PACK_FONT) || !custom_font.empty());
     if (_mode != e_font_mode::internal_glcd) {
         _mode = _ttf_layout ? e_font_mode::ttf : e_font_mode::sg3_bitmap;
     }
