@@ -144,9 +144,14 @@ sidebar_window_expanded {
         nilometer_phase   : text({pos[11, 501], size[148, 14], font:FONT_NORMAL_WHITE_ON_DARK, tooltip:"#nilometer_hud_tooltip"})
 
         speed_header      : text({pos[11, 485], text:"#sidebar_speed_header", font:FONT_NORMAL_WHITE_ON_DARK})
-        speed_current     : text({pos[65, 480 + 28], font:FONT_NORMAL_WHITE_ON_DARK})
-        dec_speed         : arrowdown({pos[11, 470 + 30], tiny:false, allow_repeat: true })
-        inc_speed         : arrowup({pos[35, 470 + 30], tiny:false, allow_repeat: true })
+        speed_current     : text({pos[102, 485], font:FONT_NORMAL_YELLOW})
+        dec_speed         : arrowdown({pos[-200, -200], tiny:false, allow_repeat: true })
+        inc_speed         : arrowup({pos[-200, -200], tiny:false, allow_repeat: true })
+        spd_pause         : link({pos[9, 502], size[27, 20], hbody:true, border:true, text:"||", font:FONT_NORMAL_WHITE_ON_DARK, font_hover:FONT_NORMAL_YELLOW, tooltip:"Pauza"})
+        spd_05            : link({pos[38, 502], size[27, 20], hbody:true, border:true, text:"0.5", font:FONT_NORMAL_WHITE_ON_DARK, font_hover:FONT_NORMAL_YELLOW, tooltip:"0.5x"})
+        spd_1             : link({pos[67, 502], size[27, 20], hbody:true, border:true, text:"1x", font:FONT_NORMAL_WHITE_ON_DARK, font_hover:FONT_NORMAL_YELLOW, tooltip:"1x"})
+        spd_2             : link({pos[96, 502], size[27, 20], hbody:true, border:true, text:"2x", font:FONT_NORMAL_WHITE_ON_DARK, font_hover:FONT_NORMAL_YELLOW, tooltip:"2x"})
+        spd_3             : link({pos[125, 502], size[27, 20], hbody:true, border:true, text:"3x", font:FONT_NORMAL_WHITE_ON_DARK, font_hover:FONT_NORMAL_YELLOW, tooltip:"3x"})
 
         unemp_header      : text({pos[11, 480 + 50], text:[68, 135], font:FONT_NORMAL_WHITE_ON_DARK})
         unemp_current     : text({pos[11, 480 + 70], font:FONT_NORMAL_WHITE_ON_DARK})
@@ -166,8 +171,8 @@ sidebar_window_expanded {
         kingdom_header    : text({pos[11, 480 + 250], font:FONT_NORMAL_WHITE_ON_DARK})
         kingdom_current   : text({pos[11, 480 + 270]})
 
-        report_bug        : image_button({pos[114, 480 + 3], path:"pharaoh_general/interface_00086", tooltip:"#report_bug_tooltip", border:3})
-        ai_governor       : image_button({pos[124, 480 + 3], size[36, 36], icon_texture:":akhenaten_36.png", tooltip:"#ai_governor_tooltip", border:3})
+        report_bug        : image_button({pos[76, 480 + 3], size[38, 38], path:"pharaoh_general/interface_00086", tooltip:"#report_bug_tooltip", border:3})
+        ai_governor       : image_button({pos[118, 480 + 3], size[38, 38], icon_texture:":akhenaten_36.png", tooltip:"#ai_governor_tooltip", border:3})
     }
 }
 
@@ -518,3 +523,33 @@ function sidebar_window_expanded_on_undo_btn(window) {
     __ui_game_undo_perform()
 }
 
+
+function sidebar_set_speed_preset(pct) {
+    game_features.gameopt_game_speed = pct
+    emit event_update_game_tick_timer{}
+}
+
+[es=(sidebar_window_expanded, spd_pause)]
+function sidebar_window_expanded_spd_pause(window) {
+    sidebar_set_speed_preset(0)
+}
+
+[es=(sidebar_window_expanded, spd_05)]
+function sidebar_window_expanded_spd_05(window) {
+    sidebar_set_speed_preset(50)
+}
+
+[es=(sidebar_window_expanded, spd_1)]
+function sidebar_window_expanded_spd_1(window) {
+    sidebar_set_speed_preset(100)
+}
+
+[es=(sidebar_window_expanded, spd_2)]
+function sidebar_window_expanded_spd_2(window) {
+    sidebar_set_speed_preset(200)
+}
+
+[es=(sidebar_window_expanded, spd_3)]
+function sidebar_window_expanded_spd_3(window) {
+    sidebar_set_speed_preset(300)
+}
