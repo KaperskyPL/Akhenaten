@@ -246,6 +246,7 @@ function top_menu_draw(ev) {
 	top_menu_draw_background()
 	top_menu_draw_headers()
 	top_menu_draw_status()
+	top_menu_draw_speed_presets()
 }
 
 [es=top_menu_draw_bar]
@@ -260,11 +261,16 @@ function top_menu_draw_bar(ev) {
 function top_menu_draw_over_bar() {
 	top_menu_draw_headers()
 	top_menu_draw_status()
+	top_menu_draw_speed_presets()
 }
 
 function top_menu_handle_input() {
 	if (__screen_city.capture_input) {
 		return 0
+	}
+
+	if (top_menu_handle_speed_presets()) {
+		return 1
 	}
 
 	if (top_menu_handle_status()) {
@@ -293,4 +299,93 @@ function top_menu_update_population_text(ev) {
 [es=event_advance_day]
 function top_menu_update_date_text(ev) {
 	top_menu_state.date_str = top_menu_format_date(ev.year, ev.month)
+}
+
+// --- Speed preset strip in the top bar ---
+var TOP_SPEED_PRESETS = [
+	{ label: "||",  pct: 0,   tip: "Pauza" },
+	{ label: "0.5x", pct: 50,  tip: "Predkosc 0.5x" },
+	{ label: "1x",  pct: 100, tip: "Predkosc 1x" },
+	{ label: "2x",  pct: 200, tip: "Predkosc 2x" },
+	{ label: "3x",  pct: 300, tip: "Predkosc 3x" }
+]
+
+function top_menu_speed_rects() {
+	var btn_w = 40
+	var btn_h = 20
+	var gap = 4
+	var total_w = TOP_SPEED_PRESETS.length * btn_w + (TOP_SPEED_PRESETS.length - 1) * gap
+	var left_edge = (top_menu_state.headers_right || 320) + 24
+	var funds = top_menu_widget.status_funds
+	var right_edge = funds ? (screen.width + funds.right + top_menu_state.status_shift - 16) : (screen.width - 280)
+	var start_x = Math.floor((left_edge + right_edge - total_w) / 2)
+	if (start_x < left_edge) start_x = left_edge
+	var rects = []
+	for (var i = 0; i < TOP_SPEED_PRESETS.length; i++) {
+		rects.push({
+			x: start_x + i * (btn_w + gap),
+			y: 4,
+			w: btn_w,
+			h: btn_h,
+			preset: TOP_SPEED_PRESETS[i]
+		})
+	}
+	return rects
+}
+
+function top_menu_speed_is_active(pct) {
+	var spd = Math.round(game_features.gameopt_game_speed)
+	if (pct === 0) return spd <= 0
+	if (pct === 50) return spd > 0 && spd < 80
+	if (pct === 100) return spd >= 80 && spd < 150
+	if (pct === 200) return spd >= 150 && spd < 250
+	return spd >= 250
+}
+
+function top_menu_draw_speed_presets() {
+	var rects = top_menu_speed_rects()
+	var mx = __mouse.x
+	var my = __mouse.y
+	for (var i = 0; i < rects.length; i++) {
+		var r = rects[i]
+		var active = top_menu_speed_is_active(r.preset.pct)
+		var hover = top_menu_point_in(mx, my, r)
+		var bg = active ? 0xff4c3620 : (hover ? 0xffb89460 : 0xff9a784c)
+		var hi = active ? 0xff2b1d10 : 0xffd6b882
+		var lo = active ? 0xffc8a670 : 0xff3b2a17
+
+		ui.begin_widget({ x: r.x, y: r.y })
+		ui.fill_rect({ x: 0, y: 0 }, { x: r.w, y: r.h }, bg)
+		// Top & left bevel
+		ui.fill_rect({ x: 0, y: 0 }, { x: r.w, y: 1 }, hi)
+		ui.fill_rect({ x: 0, y: 0 }, { x: 1, y: r.h }, hi)
+		// Bottom & right bevel
+		ui.fill_rect({ x: 0, y: r.h - 1 }, { x: r.w, y: 1 }, lo)
+		ui.fill_rect({ x: r.w - 1, y: 0 }, { x: 1, y: r.h }, lo)
+
+		var font = (active || hover) ? FONT_NORMAL_YELLOW : FONT_NORMAL_BLACK_ON_LIGHT
+		var tw = __ui_text_width(r.preset.label, font)
+		var tx = r.x + Math.floor((r.w - tw) / 2)
+		var ty = r.y + 3
+		ui.label(r.preset.label, { x: tx, y: ty }, font)
+		if (hover) {
+			ui.set_tooltip(r.preset.tip)
+		}
+	}
+}
+
+function top_menu_handle_speed_presets() {
+	if (!__mouse.left.went_up) return 0
+	var rects = top_menu_speed_rects()
+	var mx = __mouse.x
+	var my = __mouse.y
+	for (var i = 0; i < rects.length; i++) {
+		var r = rects[i]
+		if (top_menu_point_in(mx, my, r)) {
+			game_features.gameopt_game_speed = r.preset.pct
+			emit event_update_game_tick_timer{}
+			return 1
+		}
+	}
+	return 0
 }
