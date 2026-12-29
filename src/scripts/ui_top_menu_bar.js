@@ -362,6 +362,7 @@ function top_menu_draw_speed_presets() {
 		// Bottom & right bevel
 		ui.fill_rect({ x: 0, y: r.h - 1 }, { x: r.w, y: 1 }, lo)
 		ui.fill_rect({ x: r.w - 1, y: 0 }, { x: 1, y: r.h }, lo)
+		ui.end_widget()
 
 		var font = (active || hover) ? FONT_NORMAL_YELLOW : FONT_NORMAL_BLACK_ON_LIGHT
 		var tw = __ui_text_width(r.preset.label, font)
